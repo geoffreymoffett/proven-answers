@@ -1,0 +1,466 @@
+{
+  "splitBill": [
+    {
+      "why": "Does not divide evenly",
+      "input": [
+        10000,
+        3
+      ],
+      "answer": [
+        3334,
+        3333,
+        3333
+      ]
+    },
+    {
+      "why": "Divides evenly",
+      "input": [
+        10000,
+        4
+      ],
+      "answer": [
+        2500,
+        2500,
+        2500,
+        2500
+      ]
+    },
+    {
+      "why": "Fewer pennies than people",
+      "input": [
+        1,
+        2
+      ],
+      "answer": [
+        1,
+        0
+      ]
+    },
+    {
+      "why": "Nothing to pay",
+      "input": [
+        0,
+        3
+      ],
+      "answer": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "why": "One person",
+      "input": [
+        5,
+        1
+      ],
+      "answer": [
+        5
+      ]
+    },
+    {
+      "why": "Nearly everyone pays the extra penny",
+      "input": [
+        9999,
+        10
+      ],
+      "answer": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        999
+      ]
+    },
+    {
+      "why": "Several extra pennies",
+      "input": [
+        2000,
+        7
+      ],
+      "answer": [
+        286,
+        286,
+        286,
+        286,
+        286,
+        285,
+        285
+      ]
+    },
+    {
+      "why": "A typical price",
+      "input": [
+        1999,
+        6
+      ],
+      "answer": [
+        334,
+        333,
+        333,
+        333,
+        333,
+        333
+      ]
+    },
+    {
+      "why": "One penny each",
+      "input": [
+        3,
+        3
+      ],
+      "answer": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "why": "A large bill",
+      "input": [
+        12345678,
+        11
+      ],
+      "answer": [
+        1122335,
+        1122335,
+        1122335,
+        1122335,
+        1122334,
+        1122334,
+        1122334,
+        1122334,
+        1122334,
+        1122334,
+        1122334
+      ]
+    }
+  ],
+  "applyDiscounts": [
+    {
+      "why": "No codes",
+      "input": [
+        10000,
+        []
+      ],
+      "answer": 10000
+    },
+    {
+      "why": "One code",
+      "input": [
+        10000,
+        [
+          10
+        ]
+      ],
+      "answer": 9000
+    },
+    {
+      "why": "Two codes add together",
+      "input": [
+        10000,
+        [
+          10,
+          20
+        ]
+      ],
+      "answer": 7000
+    },
+    {
+      "why": "Exactly free",
+      "input": [
+        10000,
+        [
+          50,
+          50
+        ]
+      ],
+      "answer": 0
+    },
+    {
+      "why": "More than 100% must not go negative",
+      "input": [
+        10000,
+        [
+          50,
+          50,
+          10
+        ]
+      ],
+      "answer": 0
+    },
+    {
+      "why": "The saving rounds down",
+      "input": [
+        999,
+        [
+          10
+        ]
+      ],
+      "answer": 900
+    },
+    {
+      "why": "Half a penny",
+      "input": [
+        1,
+        [
+          50
+        ]
+      ],
+      "answer": 1
+    },
+    {
+      "why": "Already free",
+      "input": [
+        0,
+        [
+          25
+        ]
+      ],
+      "answer": 0
+    },
+    {
+      "why": "One code for 100%",
+      "input": [
+        1999,
+        [
+          100
+        ]
+      ],
+      "answer": 0
+    },
+    {
+      "why": "An awkward percentage",
+      "input": [
+        4999,
+        [
+          33
+        ]
+      ],
+      "answer": 3350
+    }
+  ],
+  "acceptBookings": [
+    {
+      "why": "No requests",
+      "input": [
+        []
+      ],
+      "answer": []
+    },
+    {
+      "why": "One request",
+      "input": [
+        [
+          [
+            10,
+            11
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          10,
+          11
+        ]
+      ]
+    },
+    {
+      "why": "Back to back is allowed",
+      "input": [
+        [
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            12
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ]
+      ]
+    },
+    {
+      "why": "The same slot twice",
+      "input": [
+        [
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          10,
+          11
+        ]
+      ]
+    },
+    {
+      "why": "Starts during another",
+      "input": [
+        [
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            13
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          10,
+          12
+        ]
+      ]
+    },
+    {
+      "why": "Ends during another",
+      "input": [
+        [
+          [
+            11,
+            13
+          ],
+          [
+            10,
+            12
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          11,
+          13
+        ]
+      ]
+    },
+    {
+      "why": "Inside another",
+      "input": [
+        [
+          [
+            9,
+            12
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          9,
+          12
+        ]
+      ]
+    },
+    {
+      "why": "Completely covers another",
+      "input": [
+        [
+          [
+            10,
+            11
+          ],
+          [
+            9,
+            12
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          10,
+          11
+        ]
+      ]
+    },
+    {
+      "why": "Fits exactly in the gap",
+      "input": [
+        [
+          [
+            9,
+            10
+          ],
+          [
+            11,
+            12
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          9,
+          10
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          10,
+          11
+        ]
+      ]
+    },
+    {
+      "why": "A refused request must not block a later one",
+      "input": [
+        [
+          [
+            9,
+            10
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      ],
+      "answer": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ]
+      ]
+    }
+  ]
+}

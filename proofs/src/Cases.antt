@@ -1,0 +1,96 @@
+-- Written by tools/generate.py. Do not edit.
+from answers.Booking use book
+from answers.Discount use pay
+from answers.Split use split
+from std.List use [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+pub split-1 : split 10000 3 ≡ (3334 ∷ 3333 ∷ 3333 ∷ [])
+split-1 = refl
+
+pub split-2 : split 10000 4 ≡ (2500 ∷ 2500 ∷ 2500 ∷ 2500 ∷ [])
+split-2 = refl
+
+pub split-3 : split 1 2 ≡ (1 ∷ 0 ∷ [])
+split-3 = refl
+
+pub split-4 : split 0 3 ≡ (0 ∷ 0 ∷ 0 ∷ [])
+split-4 = refl
+
+pub split-5 : split 5 1 ≡ (5 ∷ [])
+split-5 = refl
+
+pub split-6 : split 9999 10 ≡ (1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 1000 ∷ 999 ∷ [])
+split-6 = refl
+
+pub split-7 : split 2000 7 ≡ (286 ∷ 286 ∷ 286 ∷ 286 ∷ 286 ∷ 285 ∷ 285 ∷ [])
+split-7 = refl
+
+pub split-8 : split 1999 6 ≡ (334 ∷ 333 ∷ 333 ∷ 333 ∷ 333 ∷ 333 ∷ [])
+split-8 = refl
+
+pub split-9 : split 3 3 ≡ (1 ∷ 1 ∷ 1 ∷ [])
+split-9 = refl
+
+pub split-10 : split 12345678 11 ≡ (1122335 ∷ 1122335 ∷ 1122335 ∷ 1122335 ∷ 1122334 ∷ 1122334 ∷ 1122334 ∷ 1122334 ∷ 1122334 ∷ 1122334 ∷ 1122334 ∷ [])
+split-10 = refl
+
+pub discount-1 : pay 10000 ([]) ≡ 10000
+discount-1 = refl
+
+pub discount-2 : pay 10000 (10 ∷ []) ≡ 9000
+discount-2 = refl
+
+pub discount-3 : pay 10000 (10 ∷ 20 ∷ []) ≡ 7000
+discount-3 = refl
+
+pub discount-4 : pay 10000 (50 ∷ 50 ∷ []) ≡ 0
+discount-4 = refl
+
+pub discount-5 : pay 10000 (50 ∷ 50 ∷ 10 ∷ []) ≡ 0
+discount-5 = refl
+
+pub discount-6 : pay 999 (10 ∷ []) ≡ 900
+discount-6 = refl
+
+pub discount-7 : pay 1 (50 ∷ []) ≡ 1
+discount-7 = refl
+
+pub discount-8 : pay 0 (25 ∷ []) ≡ 0
+discount-8 = refl
+
+pub discount-9 : pay 1999 (100 ∷ []) ≡ 0
+discount-9 = refl
+
+pub discount-10 : pay 4999 (33 ∷ []) ≡ 3350
+discount-10 = refl
+
+pub booking-1 : book ([]) ≡ ([])
+booking-1 = refl
+
+pub booking-2 : book (record { start = 10; end = 11 } ∷ []) ≡ (record { start = 10; end = 11 } ∷ [])
+booking-2 = refl
+
+pub booking-3 : book (record { start = 10; end = 11 } ∷ record { start = 11; end = 12 } ∷ []) ≡ (record { start = 11; end = 12 } ∷ record { start = 10; end = 11 } ∷ [])
+booking-3 = refl
+
+pub booking-4 : book (record { start = 10; end = 11 } ∷ record { start = 10; end = 11 } ∷ []) ≡ (record { start = 10; end = 11 } ∷ [])
+booking-4 = refl
+
+pub booking-5 : book (record { start = 10; end = 12 } ∷ record { start = 11; end = 13 } ∷ []) ≡ (record { start = 10; end = 12 } ∷ [])
+booking-5 = refl
+
+pub booking-6 : book (record { start = 11; end = 13 } ∷ record { start = 10; end = 12 } ∷ []) ≡ (record { start = 11; end = 13 } ∷ [])
+booking-6 = refl
+
+pub booking-7 : book (record { start = 9; end = 12 } ∷ record { start = 10; end = 11 } ∷ []) ≡ (record { start = 9; end = 12 } ∷ [])
+booking-7 = refl
+
+pub booking-8 : book (record { start = 10; end = 11 } ∷ record { start = 9; end = 12 } ∷ []) ≡ (record { start = 10; end = 11 } ∷ [])
+booking-8 = refl
+
+pub booking-9 : book (record { start = 9; end = 10 } ∷ record { start = 11; end = 12 } ∷ record { start = 10; end = 11 } ∷ []) ≡ (record { start = 10; end = 11 } ∷ record { start = 11; end = 12 } ∷ record { start = 9; end = 10 } ∷ [])
+booking-9 = refl
+
+pub booking-10 : book (record { start = 9; end = 10 } ∷ record { start = 9; end = 11 } ∷ record { start = 10; end = 11 } ∷ []) ≡ (record { start = 10; end = 11 } ∷ record { start = 9; end = 10 } ∷ [])
+booking-10 = refl

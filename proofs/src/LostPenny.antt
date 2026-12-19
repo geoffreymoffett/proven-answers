@@ -1,0 +1,20 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌/◌, ◌<◌
+from answers.Split use sum
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+-- The version that looks right: divide the bill, and charge everyone the same.
+abbrev pub repeat : ℕ → ℕ → List ℕ
+repeat zero x = []
+repeat (suc n) x = x ∷ repeat n x
+
+abbrev pub naive-split : ℕ → ℕ → List ℕ
+naive-split total people = repeat people (total / people)
+
+-- £100.00 between 3 people comes to £99.99.
+pub penny-lost : sum (naive-split 10000 3) ≡ 9999
+penny-lost = refl
+
+-- So the rule "the shares add up to the bill" is false for this version.
+pub naive-split-is-wrong : ((total people : ℕ) → 0 < people → sum (naive-split total people) ≡ total) → ⊥
+naive-split-is-wrong claim = omega (claim 10000 3 omega, penny-lost)

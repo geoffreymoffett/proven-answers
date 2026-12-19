@@ -1,0 +1,59 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Nat use div-add-mod, mod-lt, suc-mul
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+-- Give one extra penny to each of the first `extra` people.
+abbrev pub shares : ℕ → ℕ → ℕ → List ℕ
+shares zero _ _ = []
+shares (suc n) zero each = each ∷ shares n zero each
+shares (suc n) (suc extra) each = suc each ∷ shares n extra each
+
+abbrev pub split : ℕ → ℕ → List ℕ
+split total zero = []
+split total (suc n) = shares (suc n) (total % suc n) (total / suc n)
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ xs) = x + sum xs
+
+abbrev pub count : List ℕ → ℕ
+count [] = 0
+count (x ∷ xs) = suc (count xs)
+
+-- Every share lies between `low` and `high`.
+abbrev pub Between : ℕ → ℕ → List ℕ → Type 0
+Between low high [] = 0 ≤ 0
+Between low high (x ∷ xs) = (low ≤ x) × (x ≤ high) × Between low high xs
+
+shares-sum : (n extra each : ℕ) → extra ≤ n → sum (shares n extra each) ≡ n * each + extra
+shares-sum zero extra each h = omega h
+shares-sum (suc n) zero each h = omega (shares-sum n zero each omega, suc-mul n each)
+shares-sum (suc n) (suc extra) each h = omega (shares-sum n extra each (omega h), suc-mul n each)
+
+shares-count : (n extra each : ℕ) → count (shares n extra each) ≡ n
+shares-count zero _ _ = refl
+shares-count (suc n) zero each = omega (shares-count n zero each)
+shares-count (suc n) (suc extra) each = omega (shares-count n extra each)
+
+shares-between : (n extra each : ℕ) → Between each (suc each) (shares n extra each)
+shares-between zero _ _ = omega
+shares-between (suc n) zero each = (omega, omega, shares-between n zero each)
+shares-between (suc n) (suc extra) each = (omega, omega, shares-between n extra each)
+
+-- Rule 1: the shares add up to the bill.
+pub adds-up : (total people : ℕ) → 0 < people → sum (split total people) ≡ total
+adds-up total zero h = omega h
+adds-up total (suc n) h =
+  let small : total % suc n < suc n = mod-lt total omega in
+  shares-sum (suc n) (total % suc n) (total / suc n) (omega small) ∙ div-add-mod total (suc n)
+
+-- Rule 2: everybody gets a share.
+pub everyone-included : (total people : ℕ) → count (split total people) ≡ people
+everyone-included total zero = refl
+everyone-included total (suc n) = shares-count (suc n) (total % suc n) (total / suc n)
+
+-- Rule 3: no two shares differ by more than one penny.
+pub fair : (total people : ℕ) → 0 < people → Between (total / people) (suc (total / people)) (split total people)
+fair total zero h = omega h
+fair total (suc n) h = shares-between (suc n) (total % suc n) (total / suc n)

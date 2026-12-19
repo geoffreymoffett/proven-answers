@@ -1,0 +1,49 @@
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from native.Bool use leb
+from native.Nat use mul-le-mul_left
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ xs) = x + sum xs
+
+-- Codes add together, but can never take off more than 100%.
+abbrev pub percent_off : List ℕ → ℕ
+percent_off codes = cond (leb (sum codes) 100) (sum codes) 100
+
+-- The saving is rounded down to a whole penny.
+abbrev pub saving : ℕ → List ℕ → ℕ
+saving price codes = price * percent_off codes / 100
+
+abbrev pub pay : ℕ → List ℕ → ℕ
+pay price codes = price - saving price codes
+
+percent-capped : (codes : List ℕ) → percent_off codes ≤ 100
+percent-capped codes = grind
+
+capped-saving : (price percent : ℕ) → percent ≤ 100 → price * percent / 100 ≤ price
+capped-saving price percent h =
+  let bound : price * percent ≤ price * 100 = mul-le-mul_left price h in omega bound
+
+-- Rule 1: the saving is never more than the price.
+pub saving-at-most-price : (price : ℕ) (codes : List ℕ) → saving price codes ≤ price
+saving-at-most-price price codes = capped-saving price (percent_off codes) (percent-capped codes)
+
+-- Rule 2: what you pay plus what you save is exactly the price.
+pub adds-up : (price : ℕ) (codes : List ℕ) → pay price codes + saving price codes ≡ price
+adds-up price codes = omega (saving-at-most-price price codes)
+
+-- Rule 3: with no codes, you pay the full price.
+pub no-codes : (price : ℕ) → pay price [] ≡ price
+no-codes price = omega
+
+free : (price : ℕ) → price - price * 100 / 100 ≡ 0
+free price = omega
+
+-- Rule 4: codes worth 100% or more make it free, not negative.
+pub full-discount : (price : ℕ) (codes : List ℕ) → 100 ≤ sum codes → pay price codes ≡ 0
+full-discount price codes h =
+  let all : percent_off codes ≡ 100 = grind in
+  rw all (free price)

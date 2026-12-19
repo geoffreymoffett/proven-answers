@@ -1,0 +1,27 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node check.mjs examples/fixed.mjs
+      - name: The flawed example must fail
+        run: "! node check.mjs examples/looks-right.mjs"
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .rattle
+          key: rattle-3237c1496
+      - run: ./check-proofs.sh
+      - name: The published answers are the checked ones
+        run: git diff --exit-code

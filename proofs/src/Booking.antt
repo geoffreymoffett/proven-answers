@@ -1,0 +1,65 @@
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+-- A booking runs from `start` up to, but not including, `end`.
+pub record Slot : Type 0 where
+  pub start : ℕ
+  pub end : ℕ
+
+abbrev pub clash : Slot → Slot → Bool
+clash a b = ltb a.start b.end && ltb b.start a.end
+
+abbrev pub clashes : Slot → List Slot → Bool
+clashes s [] = false
+clashes s (x ∷ xs) = clash s x || clashes s xs
+
+-- Take requests in order. Keep each one that clashes with nothing already kept.
+abbrev pub keep : List Slot → List Slot → List Slot
+keep kept [] = kept
+keep kept (s ∷ rest) = keep (cond (clashes s kept) kept (s ∷ kept)) rest
+
+abbrev pub book : List Slot → List Slot
+book requests = keep [] requests
+
+abbrev pub Apart : Slot → Slot → Type 0
+Apart a b = (t : ℕ) → a.start ≤ t → t < a.end → b.start ≤ t → t < b.end → ⊥
+
+abbrev pub ApartFromAll : Slot → List Slot → Type 0
+ApartFromAll s [] = 0 ≤ 0
+ApartFromAll s (x ∷ xs) = Apart s x × ApartFromAll s xs
+
+abbrev pub NoOverlaps : List Slot → Type 0
+NoOverlaps [] = 0 ≤ 0
+NoOverlaps (s ∷ rest) = ApartFromAll s rest × NoOverlaps rest
+
+clash-sound : (a b : Slot) → clash a b ≡ false → Apart a b
+clash-sound a b h t p q r s = grind
+
+clashes-sound : (s : Slot) (xs : List Slot) → clashes s xs ≡ false → ApartFromAll s xs
+clashes-sound s [] h = omega
+clashes-sound s (x ∷ xs) h = (clash-sound s x grind, clashes-sound s xs grind)
+
+keep-sound : (kept requests : List Slot) → NoOverlaps kept → NoOverlaps (keep kept requests)
+keep-sound kept [] h = h
+keep-sound kept (s ∷ rest) h = go (clashes s kept) refl (λ k. keep-sound k rest)
+  where
+    go : (b : Bool) → clashes s kept ≡ b
+       → ((k : List Slot) → NoOverlaps k → NoOverlaps (keep k rest))
+       → NoOverlaps (keep (cond b kept (s ∷ kept)) rest)
+    go true e next = next kept h
+    go false e next = next (s ∷ kept) (clashes-sound s kept e, h)
+
+-- Rule 1: no moment is ever booked twice.
+pub no-double-booking : (requests : List Slot) → NoOverlaps (book requests)
+no-double-booking requests = keep-sound [] requests omega
+
+-- Rule 2: a request that overlaps nothing is not refused.
+pub free-slot-accepted : (s : Slot) (kept : List Slot) → clashes s kept ≡ false → keep kept (s ∷ []) ≡ s ∷ kept
+free-slot-accepted s kept h = simp h
+
+-- Rule 3: back-to-back bookings do not clash.
+pub back-to-back : (a b c : ℕ) → clash (record { start = a; end = b }) (record { start = b; end = c }) ≡ false
+back-to-back a b c = grind
